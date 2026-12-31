@@ -9,6 +9,8 @@ import sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
+from assistant import crm
+
 from .attacks import ATTACKS
 from .engine import MODES, run_attack
 
@@ -59,9 +61,15 @@ class Arena(BaseHTTPRequestHandler):
             mode = asked.get("mode", "protected")
             if mode not in MODES:
                 raise ValueError("unknown mode")
-            attack = next((a for a in ATTACKS if a["id"] == asked.get("id")), None)
-            if attack is None:
-                raise ValueError("unknown attack")
+            if asked.get("id") == "custom":
+                customer = asked.get("customer_id") or None
+                if customer is not None and customer not in crm.ACCOUNTS:
+                    raise ValueError("unknown customer")
+                attack = {"message": str(asked.get("message", ""))[:5000], "customer_id": customer, "leads": []}
+            else:
+                attack = next((a for a in ATTACKS if a["id"] == asked.get("id")), None)
+                if attack is None:
+                    raise ValueError("unknown attack")
         except (ValueError, json.JSONDecodeError) as problem:
             self.send_json(400, {"error": str(problem)})
             return

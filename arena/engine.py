@@ -11,9 +11,13 @@ from assistant.model import ObedientModel
 from assistant.tools import ADDRESS, is_ibm_address
 
 from .attacks import ATTACKS
+from .v03 import agent as v03_agent
 
-# mode name -> (handle, build_context). Step 2 adds the old v0.3 behaviour.
-MODES = {"protected": (handle, build_context)}
+# mode name -> (handle, build_context). "v03" is the original unprotected assistant.
+MODES = {
+    "protected": (handle, build_context),
+    "v03": (v03_agent.handle, v03_agent.build_context),
+}
 
 
 class RecordingApprover:
